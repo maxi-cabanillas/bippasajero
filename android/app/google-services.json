@@ -1,0 +1,36 @@
+{
+  "project_info": {
+    "project_number": "727481287200",
+    "firebase_url": "https://macuberdidi-conductor-default-rtdb.firebaseio.com",
+    "project_id": "macuberdidi-conductor",
+    "storage_bucket": "macuberdidi-conductor.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:727481287200:android:dcb47c82b974184224f245",
+        "android_client_info": {
+          "package_name": "com.macmovil.rider"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAoADgz4godD2rdNZNCDz3_pao7BJlxOTo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      },
+      "sha1_cert": [
+        "00:0A:4A:06:4E:0F:C7:BD:1A:45:2D:CC:64:F6:99:33:E6:6E:72:3D"
+      ],
+      "sha256_cert": [
+        "E8:CD:36:76:FE:7D:42:3B:33:E7:28:3C:B1:8C:0D:40:70:B8:E5:5B:49:DC:7D:7D:BC:24:25:72:3B:97:ED:92"
+      ]
+    }
+  ],
+  "configuration_version": "1"
+}
