@@ -13,7 +13,6 @@ import 'package:flutter_user/translations/translation.dart';
 import 'package:http/http.dart' as http;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:latlong2/latlong.dart' as fmlt;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,6 +35,7 @@ import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'fcm_token.dart';
 
 //languages code
 dynamic phcode;
@@ -479,10 +479,7 @@ registerUser() async {
   bearerToken.clear();
   dynamic result;
   try {
-    var token = (platform == TargetPlatform.android)
-        ? await FirebaseMessaging.instance.getToken()
-        : await FirebaseMessaging.instance.getAPNSToken();
-    var fcm = token.toString();
+    final fcm = (await getFcmToken())?.toString() ?? '';
     final response =
     http.MultipartRequest('POST', Uri.parse('${url}api/v1/user/register'));
 
@@ -498,7 +495,7 @@ registerUser() async {
       "mobile": phnumber,
       "email": email,
       "password": password,
-      "device_token": fcm,
+      if (fcm.isNotEmpty) "device_token": fcm,
       "country": countries[phcode]['dial_code'],
       "login_by": (platform == TargetPlatform.android) ? 'android' : 'ios',
       'lang': choosenLanguage,
@@ -523,6 +520,7 @@ registerUser() async {
           type: jsonVal['token_type'].toString(),
           token: jsonVal['access_token'].toString()));
       pref.setString('Bearer', bearerToken[0].token);
+      await syncFcmToken(token: fcm, force: true);
       await getUserDetails();
       if (platform == TargetPlatform.android && package != null) {
         await FirebaseDatabase.instance
@@ -736,10 +734,7 @@ userLogin(number, login, password, isOtp) async {
   bearerToken.clear();
   dynamic result;
   try {
-    var token = (platform == TargetPlatform.android)
-        ? await FirebaseMessaging.instance.getToken()
-        : await FirebaseMessaging.instance.getAPNSToken();
-    var fcm = token.toString();
+    final fcm = (await getFcmToken())?.toString() ?? '';
     var response = await http.post(Uri.parse('${url}api/v1/user/login'),
         headers: {
           'Content-Type': 'application/json',
@@ -749,14 +744,14 @@ userLogin(number, login, password, isOtp) async {
           if (login == 0) "mobile": number,
           if (login == 1) "email": number,
           'password': password,
-          'device_token': fcm,
+          if (fcm.isNotEmpty) 'device_token': fcm,
           "login_by":
           (platform == TargetPlatform.android) ? 'android' : 'ios',
         })
             : (login == 0)
             ? jsonEncode({
           "mobile": number,
-          'device_token': fcm,
+          if (fcm.isNotEmpty) 'device_token': fcm,
           "login_by": (platform == TargetPlatform.android)
               ? 'android'
               : 'ios',
@@ -764,7 +759,7 @@ userLogin(number, login, password, isOtp) async {
             : jsonEncode({
           "email": number,
           "otp": password,
-          'device_token': fcm,
+          if (fcm.isNotEmpty) 'device_token': fcm,
           "login_by": (platform == TargetPlatform.android)
               ? 'android'
               : 'ios',
@@ -776,6 +771,7 @@ userLogin(number, login, password, isOtp) async {
           token: jsonVal['access_token'].toString()));
       result = true;
       pref.setString('Bearer', bearerToken[0].token);
+      await syncFcmToken(token: fcm, force: true);
       package = await PackageInfo.fromPlatform();
       if (platform == TargetPlatform.android && package != null) {
         await FirebaseDatabase.instance

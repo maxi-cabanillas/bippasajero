@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import 'fcm_token.dart';
 import 'functions.dart';
 
 // create an instance
@@ -52,6 +53,12 @@ Future<void> initMessaging() async {
   await fltNotification.initialize(initSetting);
 
   await FirebaseMessaging.instance.requestPermission();
+  await FirebaseMessaging.instance.setAutoInitEnabled(true);
+  await syncFcmToken();
+
+  FirebaseMessaging.instance.onTokenRefresh.listen((token) async {
+    await syncFcmToken(token: token, force: true);
+  });
 
   FirebaseMessaging.instance.getInitialMessage().then((message) {
     if (message?.data != null) {
